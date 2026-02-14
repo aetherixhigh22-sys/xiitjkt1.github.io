@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Daftar Kelas — KelasKu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app" style="padding:24px;">
+    <main style="width:900px; margin:0 auto;">
+      <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <div>
+          <h1 id="siteTitle">KelasKu</h1>
+          <p id="siteSubtitle" style="margin:6px 0; color:var(--muted)"></p>
+        </div>
+        <div>
+          <a href="index.html" class="badge">Kembali</a>
+        </div>
+      </header>
+
+      <section id="classesList" class="list"></section>
+
+      <footer style="margin-top:28px; color:var(--muted)">Dibuat supaya mudah diedit • Export tersedia di dashboard</footer>
+    </main>
+  </div>
+
+  <script>
+    const raw = localStorage.getItem('kelas.data.v1');
+    let DATA = {site:{title:'KelasKu', subtitle:'Belajar rapi dan bertahap'}, classes:[]};
+    if(raw){
+      try{ const parsed = JSON.parse(raw); DATA.site = parsed.site || DATA.site; DATA.classes = parsed.classes && !Array.isArray(parsed.classes) ? Object.values(parsed.classes) : (parsed.classes || DATA.classes);
+      }catch(e){}
+    }
+    document.getElementById('siteTitle').innerText = DATA.site.title;
+    document.getElementById('siteSubtitle').innerText = DATA.site.subtitle;
+
+    const list = document.getElementById('classesList');
+    if(!DATA.classes.length){ list.innerHTML = '<div class="card">Belum ada kelas. Kembali ke dashboard untuk menambah.</div>'; }
+    else{
+      list.innerHTML = DATA.classes.map(c=>`
+        <article class="card">
+          <h3>${escape(c.title)}</h3>
+          <p>${escape(c.desc)}</p>
+          <div class="meta"><div class="badge">${c.lessons} Materi</div><a class="badge" href="lesson.html?id=${encodeURIComponent(c.id)}">Lihat</a></div>
+        </article>
+      `).join('');
+    }
+    function escape(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  </script>
+</body>
+</html>

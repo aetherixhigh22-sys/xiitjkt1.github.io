@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Materi — KelasKu</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app" style="padding:24px;">
+    <main style="max-width:900px; margin:0 auto;">
+      <div id="container"></div>
+      <div style="height:18px"></div>
+      <a href="classes.html" class="badge">Kembali ke Daftar Kelas</a>
+    </main>
+  </div>
+
+  <script>
+    function qs(name){
+      const u = new URL(location.href);
+      return u.searchParams.get(name);
+    }
+    const id = qs('id');
+    const raw = localStorage.getItem('kelas.data.v1');
+    let DATA = {site:{title:'KelasKu'}, classes:[]};
+    if(raw){
+      try{ const parsed = JSON.parse(raw); DATA.site = parsed.site || DATA.site; DATA.classes = parsed.classes && !Array.isArray(parsed.classes) ? Object.values(parsed.classes) : (parsed.classes || DATA.classes);
+      }catch(e){}
+    }
+    const container = document.getElementById('container');
+    const cls = DATA.classes.find(c=> c.id === id) || DATA.classes[0] || null;
+    if(!cls){ container.innerHTML = '<div class="card">Kelas tidak ditemukan. Cek kembali atau kembali ke daftar.</div>'; }
+    else{
+      container.innerHTML = `
+        <article class="card">
+          <h2>${escape(cls.title)}</h2>
+          <p style="color:var(--muted)">${escape(cls.desc)}</p>
+          <div class="meta" style="margin-top:14px"><div class="badge">${cls.lessons} Materi</div><div class="badge">ID: ${cls.id}</div></div>
+        </article>
+        <div style="height:12px"></div>
+        <div class="card">
+          <h4>Contoh Materi</h4>
+          <ol>
+            <li>Pengenalan</li>
+            <li>Konsep Inti</li>
+            <li>Praktik & Latihan</li>
+          </ol>
+        </div>
+      `;
+    }
+    function escape(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  </script>
+</body>
+</html>
